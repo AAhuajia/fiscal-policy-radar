@@ -43,12 +43,18 @@ fiscal-policy-radar/
 
 ## 每日自动运行（已配置）
 
-通过 Windows 任务计划程序，每天 **07:30** 自动运行 `scripts/daily_update.py`：
-- 抓取最近 7 天政策，去重后写入 `D:\工作助手\知识库\财税政策库\`
-- 自动推送到 GitHub 云端备份
-- 全过程写入 `daily_update.log`
+采用**开机自启看门狗**方案（不依赖任务计划程序，无需管理员权限）：
 
-可手动运行验证：
+- Windows 启动时，`启动` 文件夹里的 `财税政策雷达.vbs` 用 `pythonw.exe` 静默拉起 `scripts/watchdog.py`，常驻后台
+- 看门狗**开机后立即检查**：只要当天还没成功抓过（且已过 09:30），就抓取一次 → 覆盖"关机后刚开机联网"场景
+- 之后每小时检查一次；每天最多成功抓取一次（`scripts/.last_run` 记录日期），不会重复
+- 抓取任务本身由 `daily_update.py` 执行：抓最近 7 天政策 → 去重写入 `D:\工作助手\知识库\财税政策库\` → 推送 GitHub 备份
+
+**触发时机总结**：开机联网即补抓；若电脑一直开着，每天 09:30 之后也会抓一次。
+
+日志：`watchdog.log`（调度）、`daily_update.log`（抓取详情）。
+
+手动运行验证：
 ```bash
 python scripts/daily_update.py
 ```
